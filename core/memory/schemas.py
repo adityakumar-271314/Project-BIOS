@@ -356,7 +356,6 @@ class EpisodeQuality:
     Immutable, lightweight quality metrics for an EpisodicEvent.
     Serves as an operational signal for retention, ranking, and validation.
     """
-
     coherence: float = 1.0
     coverage: float = 1.0
     redundancy: float = 0.0
@@ -425,27 +424,13 @@ class EpisodicEvent:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "EpisodicEvent":
-        # episode.json may use the compact column layout ("kf"); expand it so ANY reader that
-        # parses the file directly (not only EpisodeArchive) still sees key_frames.
-        if data:
-            from .storage.payload_codec import unpack
-
-            data = unpack(data)
         if not data:
             return cls(
-                start_tick=0,
-                peak_tick=0,
-                end_tick=0,
-                event_type="",
-                peak_significance=0.0,
-                start_x=0.0,
-                start_y=0.0,
-                peak_x=0.0,
-                peak_y=0.0,
-                end_x=0.0,
-                end_y=0.0,
+                start_tick=0, peak_tick=0, end_tick=0, event_type="",
+                peak_significance=0.0, start_x=0.0, start_y=0.0,
+                peak_x=0.0, peak_y=0.0, end_x=0.0, end_y=0.0
             )
-
+        
         start_pos = data.get("start_position", {})
         peak_pos = data.get("peak_position", {})
         end_pos = data.get("end_position", {})
@@ -454,11 +439,7 @@ class EpisodicEvent:
         key_frames = [SparseFrame.from_dict(kf) for kf in kf_data]
 
         sig_data = data.get("signature", {})
-        signature = (
-            EpisodeSignature.from_dict(sig_data)
-            if isinstance(sig_data, dict)
-            else sig_data
-        )
+        signature = EpisodeSignature.from_dict(sig_data) if isinstance(sig_data, dict) else sig_data
 
         qual_data = data.get("quality")
         quality = EpisodeQuality.from_dict(qual_data) if qual_data else None
@@ -480,7 +461,6 @@ class EpisodicEvent:
             quality=quality,
             notes=data.get("notes"),
         )
-
 
 @dataclass(slots=True)
 class ReconstructedTick:
@@ -515,86 +495,3 @@ class EpisodeCandidate:
     confidence: float
     contributors: Dict[str, float] = field(default_factory=dict)
     peak_reason: str = ""
-
-
-@dataclass(slots=True, frozen=True)
-class EpisodeMeta:
-    """
-    Lean per-episode descriptor stored in the metadata index (one JSONL row per episode).
-    The episode id is the archive id (the number in episodeNNNNNN/); it is mandatory,
-    there is no fallback to start_tick any more. The run id lives in the index header
-    (it is the runXXXX folder name), so rows do not repeat it.
-    """
-
-    id: int
-    event_type: str
-    start_tick: int
-    end_tick: int
-    peak_tick: int
-    peak_significance: float
-    peak_x: float
-    peak_y: float
-    dominant_goal: str | None = None
-    dominant_skill: str | None = None
-    dominant_target: str | None = None
-    outcome_status: str = "unknown"
-    overall_quality: float = 1.0
-    nearest_landmark_id: int | None = None
-    max_hazard_exposure: float = 0.0
-
-    @property
-    def node_id(self) -> str:
-        return f"episode_{self.id:06d}"
-
-    @classmethod
-    def from_event(cls, event: "EpisodicEvent", episode_id: int) -> "EpisodeMeta":
-        if episode_id is None:
-            raise ValueError("EpisodeMeta.from_event requires the archive episode id")
-        raw_outcome = event.signature.outcome_status
-        outcome_val = (
-            raw_outcome.value if hasattr(raw_outcome, "value") else str(raw_outcome)
-        )
-        return cls(
-            id=int(episode_id),
-            event_type=event.event_type,
-            start_tick=event.start_tick,
-            end_tick=event.end_tick,
-            peak_tick=event.peak_tick,
-            peak_significance=event.peak_significance,
-            peak_x=event.peak_x,
-            peak_y=event.peak_y,
-            dominant_goal=event.signature.dominant_goal,
-            dominant_skill=event.signature.dominant_skill,
-            dominant_target=event.signature.dominant_target,
-            outcome_status=outcome_val,
-            overall_quality=event.quality.overall_quality if event.quality else 1.0,
-            nearest_landmark_id=event.signature.nearest_landmark_id,
-            max_hazard_exposure=event.signature.max_hazard_exposure,
-        )
-
-    def to_dict(self) -> Dict[str, Any]:
-        d = asdict(self)
-        for k, v in d.items():
-            if isinstance(v, float):
-                d[k] = round(v, 4)
-        return d
-
-    @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "EpisodeMeta":
-        return cls(
-            id=data["id"],
-            event_type=data.get("event_type", ""),
-            start_tick=data.get("start_tick", 0),
-            end_tick=data.get("end_tick", 0),
-            peak_tick=data.get("peak_tick", 0),
-            peak_significance=data.get("peak_significance", 0.0),
-            peak_x=data.get("peak_x", 0.0),
-            peak_y=data.get("peak_y", 0.0),
-            dominant_goal=data.get("dominant_goal"),
-            dominant_skill=data.get("dominant_skill"),
-            dominant_target=data.get("dominant_target"),
-            outcome_status=data.get("outcome_status", "unknown"),
-            overall_quality=data.get("overall_quality", 1.0),
-            nearest_landmark_id=data.get("nearest_landmark_id"),
-            max_hazard_exposure=data.get("max_hazard_exposure", 0.0),
-        )
