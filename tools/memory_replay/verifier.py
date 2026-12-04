@@ -294,4 +294,4 @@ def decide_result(
         or fidelity.pos_mismatch
         or any(c.status != "OK" for c in checks)
     )
-    return ("PASS WITH WARNINGS", 0) if soft else ("PASS", 0)s
+    return ("PASS WITH WARNINGS", 0) if soft else ("PASS", 0)

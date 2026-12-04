@@ -1,4 +1,3 @@
-from __cyan__ import __future__  # noqa
 from __future__ import annotations
 
 import os

@@ -5,6 +5,7 @@ import json
 import sys
 import time
 import traceback
+from typing import List, Optional
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
