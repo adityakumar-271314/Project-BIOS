@@ -6,6 +6,7 @@ motor responses, telemetry, replay recording, and state persistence.
 """
 
 import os
+
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "hide"
 
 import math
@@ -32,14 +33,16 @@ def get_new_minimized_memories(agent, tracker_state={"last_sent_index": 0}):
     new_memories = []
 
     if len(all_memories) > tracker_state["last_sent_index"]:
-        for mem in all_memories[tracker_state["last_sent_index"]:]:
-            new_memories.append({
-                "peak_tick": mem.get("peak_tick"),
-                "event_type": mem.get("event_type"),
-                "peak_significance": mem.get("peak_significance"),
-                "peak_x": mem.get("peak_x"),
-                "peak_y": mem.get("peak_y"),
-            })
+        for mem in all_memories[tracker_state["last_sent_index"] :]:
+            new_memories.append(
+                {
+                    "peak_tick": mem.get("peak_tick"),
+                    "event_type": mem.get("event_type"),
+                    "peak_significance": mem.get("peak_significance"),
+                    "peak_x": mem.get("peak_x"),
+                    "peak_y": mem.get("peak_y"),
+                }
+            )
 
         tracker_state["last_sent_index"] = len(all_memories)
 
@@ -57,7 +60,9 @@ def run_brain_server():
     ctx = setup_run_session()
     world_state = load_world_state(ctx, cfg.simulation.world_seed)
 
-    print(f"BIOS Brain Server active on {host}:{port}. Session directory: {ctx.run_dir}")
+    print(
+        f"BIOS Brain Server active on {host}:{port}. Session directory: {ctx.run_dir}"
+    )
 
     conn, addr = server.accept()
     client_file = conn.makefile("rw", encoding="utf-8")
@@ -199,10 +204,15 @@ def run_brain_server():
             )
 
             if not agent.bst.is_alive:
-                client_file.write(json.dumps({
-                    "action": "DECEASED",
-                    "alive": False,
-                }) + "\n")
+                client_file.write(
+                    json.dumps(
+                        {
+                            "action": "DECEASED",
+                            "alive": False,
+                        }
+                    )
+                    + "\n"
+                )
                 client_file.flush()
                 print("Agent Died")
                 break

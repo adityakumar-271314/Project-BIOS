@@ -93,11 +93,11 @@ class EpisodicMemory:
             )
         self.archive.save(event)
 
-    export_state = lambda self: {
-        "tick": self._tick,
-        "index": self.archive.index.data,
-        "hierarchy": self.archive.hierarchy_index.graph_state.to_dict(),
-    }
+    def export_state(self) -> dict:
+            return {
+                "tick": self._tick,
+                "index": self.archive.index.data,
+            }
 
     def import_state(self, data: dict) -> None:
         """
