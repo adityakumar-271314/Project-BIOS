@@ -5,7 +5,6 @@ from typing import List, Optional
 from .schemas import EpisodicEvent
 from .storage.episode_archive import EpisodeArchive
 
-
 """
 Episodic Memory System.
 
@@ -46,6 +45,7 @@ class EpisodicMemory:
     Encodes emotionally salient and statistically surprising experiences into sparse autobiographical memories,
     backed by a multi-tier hierarchical index and zero-load retrieval[cite: 1].
     """
+
     def __init__(self, config):
         self.cfg = config
         self._tick = 0
@@ -96,16 +96,16 @@ class EpisodicMemory:
     export_state = lambda self: {
         "tick": self._tick,
         "index": self.archive.index.data,
-        "hierarchy": self.archive.hierarchy_index.graph_state.to_dict()
+        "hierarchy": self.archive.hierarchy_index.graph_state.to_dict(),
     }
 
     def import_state(self, data: dict) -> None:
         """
-        Imports memory state into the unified index store, supporting 
+        Imports memory state into the unified index store, supporting
         both flat metadata and asynchronous/cached hierarchy summaries.
         """
         self._tick = data.get("tick", 0)
-        
+
         # Handle unified index payload import
         if "index" in data:
             self.archive.index.data = data["index"]
@@ -113,7 +113,7 @@ class EpisodicMemory:
         elif "unified_index" in data:
             self.archive.index.data = data["unified_index"]
             self.archive.index.save()
-            
+
         # Backward compatibility / fallback: if legacy 'hierarchy' data is passed in state,
         # map it cleanly into the unified index's 'hierarchies' field without separate files.
         if "hierarchy" in data:
@@ -125,7 +125,7 @@ class EpisodicMemory:
                 hierarchies_data = hierarchy_dict.get("hierarchies", hierarchy_dict)
             else:
                 hierarchies_data = {}
-                
+
             self.archive.index.data["hierarchies"] = hierarchies_data
             self.archive.index.save()
 

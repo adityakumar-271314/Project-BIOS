@@ -4,16 +4,13 @@ from pathlib import Path
 
 class MetadataIndex:
     """
-    Manages the unified memory index file containing both episode metadata descriptors 
+    Manages the unified memory index file containing both episode metadata descriptors
     and cached high-level hierarchy groupings[cite: 1].
     """
+
     def __init__(self, index_path: Path | str):
         self.path = Path(index_path)
-        self.data = {
-            "version": 2,
-            "episodes": [],
-            "hierarchies": {}
-        }
+        self.data = {"version": 2, "episodes": [], "hierarchies": {}}
         self.load()
 
     def load(self):

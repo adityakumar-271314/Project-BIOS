@@ -356,6 +356,7 @@ class EpisodeQuality:
     Immutable, lightweight quality metrics for an EpisodicEvent.
     Serves as an operational signal for retention, ranking, and validation.
     """
+
     coherence: float = 1.0
     coverage: float = 1.0
     redundancy: float = 0.0
@@ -426,11 +427,19 @@ class EpisodicEvent:
     def from_dict(cls, data: Dict[str, Any]) -> "EpisodicEvent":
         if not data:
             return cls(
-                start_tick=0, peak_tick=0, end_tick=0, event_type="",
-                peak_significance=0.0, start_x=0.0, start_y=0.0,
-                peak_x=0.0, peak_y=0.0, end_x=0.0, end_y=0.0
+                start_tick=0,
+                peak_tick=0,
+                end_tick=0,
+                event_type="",
+                peak_significance=0.0,
+                start_x=0.0,
+                start_y=0.0,
+                peak_x=0.0,
+                peak_y=0.0,
+                end_x=0.0,
+                end_y=0.0,
             )
-        
+
         start_pos = data.get("start_position", {})
         peak_pos = data.get("peak_position", {})
         end_pos = data.get("end_position", {})
@@ -439,7 +448,11 @@ class EpisodicEvent:
         key_frames = [SparseFrame.from_dict(kf) for kf in kf_data]
 
         sig_data = data.get("signature", {})
-        signature = EpisodeSignature.from_dict(sig_data) if isinstance(sig_data, dict) else sig_data
+        signature = (
+            EpisodeSignature.from_dict(sig_data)
+            if isinstance(sig_data, dict)
+            else sig_data
+        )
 
         qual_data = data.get("quality")
         quality = EpisodeQuality.from_dict(qual_data) if qual_data else None
@@ -461,6 +474,7 @@ class EpisodicEvent:
             quality=quality,
             notes=data.get("notes"),
         )
+
 
 @dataclass(slots=True)
 class ReconstructedTick:

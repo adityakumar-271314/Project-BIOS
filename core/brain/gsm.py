@@ -76,12 +76,12 @@ class GoalStackManager:
                     new_goal = resumed_goal
 
         # Apply telemetry print hooks
-        if self.active_goal is None or self.active_goal.name != new_goal.name:
-            print(
-                f"[GSM] Goal Change: "
-                f"{self.active_goal.name if self.active_goal else 'None'} "
-                f"-> {new_goal.name} [{new_goal.strategy}]"
-            )
+        # if self.active_goal is None or self.active_goal.name != new_goal.name:
+        #     print(
+        #         f"[GSM] Goal Change: "
+        #         f"{self.active_goal.name if self.active_goal else 'None'} "
+        #         f"-> {new_goal.name} [{new_goal.strategy}]"
+        #     )
 
         self.active_goal = new_goal
         self.goal_age = 0
@@ -151,7 +151,7 @@ class GoalStackManager:
 
                     self._memory_food_exhausted = True
 
-                    print("[GSM] All remembered food locations exhausted.")
+                    # print("[GSM] All remembered food locations exhausted.")
 
                 else:
 
@@ -209,11 +209,11 @@ class GoalStackManager:
 
             if self.active_goal.name == "seek_food":
 
-                print(
-                    "[GSM]",
-                    self.active_goal.status,
-                    self.goal_age,
-                )
+                # print(
+                #     "[GSM]",
+                #     self.active_goal.status,
+                #     self.goal_age,
+                # )
                 # Ensure the current loop state hasn't flagged it complete or failed upstream
                 if self.active_goal.status in ("done", "failed"):
                     return False
@@ -228,4 +228,4 @@ class GoalStackManager:
         key = (int(vector.x), int(vector.y))
         self._blacklisted_food_spots.add(key)
 
-        print(f"[GSM] Blacklisted food spot: " f"{key}")
+        # print(f"[GSM] Blacklisted food spot: " f"{key}")

@@ -12,14 +12,15 @@ class EpisodeArchive:
     Manages isolated episode payload serialization (`episode.json`) and a single
     unified metadata/hierarchy index (`memory_index.json`), removing multi-file redundancy.
     """
+
     def __init__(self, root_dir: Path | str, cache_size: int = 128):
         self.root = Path(root_dir)
         self.root.mkdir(parents=True, exist_ok=True)
         self.serializer = EpisodeSerializer(root=self.root)
-        
+
         # Unified index combining episodes and optional group/hierarchy summaries
         self.index = MetadataIndex(self.root / "memory_index.json")
-        
+
         self.cache = OrderedDict()
         self.cache_size = cache_size
 
@@ -43,17 +44,21 @@ class EpisodeArchive:
             "peak_y": event.peak_y,
             "dominant_goal": event.signature.dominant_goal,
             "dominant_skill": event.signature.dominant_skill,
-            "outcome_status": event.signature.outcome_status.value if hasattr(event.signature.outcome_status, "value") else event.signature.outcome_status,
+            "outcome_status": (
+                event.signature.outcome_status.value
+                if hasattr(event.signature.outcome_status, "value")
+                else event.signature.outcome_status
+            ),
             "overall_quality": event.quality.overall_quality if event.quality else 1.0,
             "nearest_landmark_id": event.signature.nearest_landmark_id,
         }
-        
+
         # Append to unified index and save atomically
         self.index.add(meta)
 
         self._cache_put(episode_id, event)
         return episode_id
-    
+
     def load(self, episode_id: int) -> EpisodicEvent:
         if episode_id in self.cache:
             self.cache.move_to_end(episode_id)

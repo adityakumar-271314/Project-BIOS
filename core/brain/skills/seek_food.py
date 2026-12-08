@@ -105,11 +105,11 @@ class SeekFoodSkill(BaseSkill):
 
                 else:
                     goal.status = "failed"
-                    print(f"[SEEK] Target failed: {target_pos}")
+                    # print(f"[SEEK] Target failed: {target_pos}")
 
                     if gsm is not None:
                         gsm.blacklist_target_coordinate(target_pos)
-                        print(f"[SEEK] Goal status now {goal.status}")
+                        # print(f"[SEEK] Goal status now {goal.status}")
 
                 return self._motor_output(
                     steer=0.0,

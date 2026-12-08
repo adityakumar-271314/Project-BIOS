@@ -35,6 +35,7 @@ def describe_run(run_dir: Path) -> str:
     for label, path in (("replay", ctx.replay), ("telemetry", ctx.telemetry)):
         if path.is_file():
             from tools.memory_replay.metrics import human_size
+
             parts.append(f"{label} {human_size(path.stat().st_size)}")
         else:
             parts.append(f"{label} MISSING")

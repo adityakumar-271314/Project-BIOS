@@ -95,7 +95,9 @@ class Fidelity:
         self.compared += 1
         pos = sm.internal_pos
         err = max(abs(pos.x - px), abs(pos.y - py))
-        self.max_pos_err = max(self.max_pos_err, err) if err == err else self.max_pos_err
+        self.max_pos_err = (
+            max(self.max_pos_err, err) if err == err else self.max_pos_err
+        )
         if not (err <= POS_TOLERANCE):
             self.pos_mismatch += 1
             if self.first_pos_mismatch_tick is None:
@@ -113,4 +115,4 @@ class Fidelity:
             if is_int(gc) and len(sm._grid) != gc:
                 self.grid_mismatch += 1
         except Exception:
-            pass    
+            pass

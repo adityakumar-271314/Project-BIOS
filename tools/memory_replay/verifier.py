@@ -18,6 +18,7 @@ MANIFEST_NAME = "manifest.json"
 INDEX_NAME = "memory_index.json"
 EPISODE_DIR_RE = re.compile(r"^episode\d+$") if "re" in globals() else None
 import re
+
 EPISODE_DIR_RE = re.compile(r"^episode\d+$")
 
 

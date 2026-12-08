@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cqow47bch5ocs"]
 
-[ext_resource type="Texture2D" uid="uid://d10cfq0sqlpa1" path="res://Assests/background.jpg" id="1_0wfyh"]
+[ext_resource type="Texture2D" uid="uid://cb4labncxn05p" path="res://Assests/background.jpg" id="1_0wfyh"]
 [ext_resource type="PackedScene" uid="uid://wes1oy7p0j2f" path="res://scenes/Agent.tscn" id="1_sugp2"]
 [ext_resource type="PackedScene" uid="uid://dg37qpig7lnmi" path="res://scenes/food.tscn" id="3_tefeu"]
 [ext_resource type="PackedScene" uid="uid://ciwrjd1ykp6oa" path="res://scenes/fire.tscn" id="4_o6xl0"]
