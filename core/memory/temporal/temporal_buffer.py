@@ -111,6 +111,17 @@ class TemporalBuffer:
         target: Any,
     ) -> TickSnapshot:
         """Constructs and returns a raw TickSnapshot without direct frame generation."""
+        skill_name = (
+            active_skill
+            if isinstance(active_skill, str) or active_skill is None
+            else getattr(active_skill, "name", type(active_skill).__name__)
+        )
+
+        target_type = getattr(target, "type", None)
+        target_id = getattr(target, "id", None)
+        target_x = getattr(target, "x", getattr(target, "pos_x", None))
+        target_y = getattr(target, "y", getattr(target, "pos_y", None))
+
         snapshot = TickSnapshot(
             tick=tick,
             # spatial
@@ -130,12 +141,12 @@ class TemporalBuffer:
             goal_name=getattr(goal, "name", None),
             goal_priority=getattr(goal, "priority", 0.0),
             # execution state
-            active_skill=active_skill,
+            active_skill=skill_name,
             # target state
-            target_type=getattr(target, "type", None),
-            target_id=getattr(target, "id", None),
-            target_x=getattr(target, "x", None),
-            target_y=getattr(target, "y", None),
+            target_type=target_type,
+            target_id=target_id,
+            target_x=target_x,
+            target_y=target_y,
             # environment summary
             visible_food=sum(1 for obj in sensors.sensed_objects if obj.type == "food"),
             visible_hazards=sum(

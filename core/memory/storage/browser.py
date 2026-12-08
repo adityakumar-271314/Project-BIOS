@@ -4,7 +4,7 @@ from typing import List, Optional
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_ROOT = PROJECT_ROOT / "run_history"
+DEFAULT_ROOT = PROJECT_ROOT / "re_run_history"
 
 
 class EpisodeBrowser:
